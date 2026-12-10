@@ -136,6 +136,13 @@ For building or changing p2's web UI (`apps/p2`), load and follow [.pi/skills/p2
 
 For testing pi's interactive mode, load and follow [.pi/skills/interactive-testing.md](.pi/skills/interactive-testing.md).
 
+## Learning Notebook
+
+During project-learning conversations, including fresh sessions, use judgment to maintain
+[the learning notebook](learning/README.md) when useful explanations or corrections emerge.
+Follow its maintenance guidance, preserve personal notes, and skip duplicate or unrelated edits.
+This does not authorize application changes, service starts, commits, or publishing.
+
 ## Changelog
 
 Location: `packages/*/CHANGELOG.md` (one per package).
