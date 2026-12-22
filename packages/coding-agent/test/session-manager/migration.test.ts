@@ -1,7 +1,33 @@
-import { describe, expect, it } from "vitest";
+import type * as Crypto from "crypto";
+import { randomUUID } from "crypto";
+import { describe, expect, it, vi } from "vitest";
 import { type FileEntry, migrateSessionEntries } from "../../src/core/session-manager.ts";
 
+vi.mock("crypto", async (importOriginal) => {
+	const actual = await importOriginal<typeof Crypto>();
+	return { ...actual, randomUUID: vi.fn(actual.randomUUID) };
+});
+
 describe("migrateSessionEntries", () => {
+	it("should not reuse an id when v1 migration generates a colliding one", () => {
+		vi.mocked(randomUUID)
+			.mockReturnValueOnce("aaaaaaaa-0000-4000-8000-000000000000")
+			.mockReturnValueOnce("aaaaaaaa-0000-4000-8000-000000000001")
+			.mockReturnValueOnce("bbbbbbbb-0000-4000-8000-000000000000");
+		const entries = [
+			{ type: "session", id: "sess-1", timestamp: "2025-01-01T00:00:00Z", cwd: "/tmp" },
+			{ type: "message", timestamp: "2025-01-01T00:00:01Z", message: { role: "user", content: "a", timestamp: 1 } },
+			{ type: "message", timestamp: "2025-01-01T00:00:02Z", message: { role: "user", content: "b", timestamp: 2 } },
+		] as FileEntry[];
+
+		migrateSessionEntries(entries);
+
+		expect(entries.slice(1)).toMatchObject([
+			{ id: "aaaaaaaa", parentId: null },
+			{ id: "bbbbbbbb", parentId: "aaaaaaaa" },
+		]);
+	});
+
 	it("should add id/parentId to v1 entries", () => {
 		const entries: FileEntry[] = [
 			{ type: "session", id: "sess-1", timestamp: "2025-01-01T00:00:00Z", cwd: "/tmp" },
